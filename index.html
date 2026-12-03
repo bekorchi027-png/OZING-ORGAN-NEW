@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>O'zing O'rgan · Pin Game</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#46178f;--bg2:#2b0d5e;--red:#e21b3c;--blue:#1368ce;--yel:#d89e00;--grn:#26890c;--card:#fff;--ink:#1d1d1f}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{font-family:Montserrat,system-ui,sans-serif;background:radial-gradient(circle at 20% 10%,#6a2fc0 0,var(--bg) 40%,var(--bg2) 100%);color:#fff;min-height:100vh;background-attachment:fixed}
+button{font-family:inherit;cursor:pointer;border:0}
+input{font-family:inherit}
+.top{display:flex;align-items:center;justify-content:space-between;padding:12px 18px;background:rgba(0,0,0,.18)}
+.brand{font-weight:900;font-size:18px;letter-spacing:.3px}
+.brand small{display:block;font-weight:600;font-size:11px;opacity:.75;letter-spacing:1px;text-transform:uppercase}
+.wrap{max-width:1180px;margin:0 auto;padding:18px}
+.center{min-height:calc(100vh - 60px);display:flex;align-items:center;justify-content:center;flex-direction:column;padding:18px;text-align:center}
+.box{background:#fff;color:var(--ink);border-radius:10px;padding:22px;width:100%;max-width:360px;box-shadow:0 10px 30px rgba(0,0,0,.3)}
+.box input{width:100%;padding:14px;font-size:20px;font-weight:800;text-align:center;border:2px solid #ccc;border-radius:6px;margin-bottom:10px}
+.btn{background:#333;color:#fff;font-weight:800;font-size:18px;padding:14px 20px;border-radius:6px;box-shadow:0 4px 0 rgba(0,0,0,.35)}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(0,0,0,.35)}
+.btn.w{width:100%}
+.btn.g{background:var(--grn)}.btn.b{background:var(--blue)}.btn.r{background:var(--red)}.btn.l{background:#fff;color:var(--ink)}
+.err{color:var(--red);font-weight:700;min-height:20px;margin-top:8px;font-size:14px}
+.big{font-size:44px;font-weight:900}
+.muted{opacity:.8}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.opt{display:flex;align-items:center;gap:12px;padding:16px;border-radius:6px;color:#fff;font-weight:800;font-size:18px;text-align:left;min-height:90px;box-shadow:0 4px 0 rgba(0,0,0,.3);position:relative}
+.opt svg{flex:0 0 34px;width:34px;height:34px}
+.o0{background:var(--red)}.o1{background:var(--blue)}.o2{background:var(--yel)}.o3{background:var(--grn)}
+.opt.dim{opacity:.28}
+.opt .cnt{margin-left:auto;font-size:26px}
+.opt .ok{position:absolute;right:10px;top:8px;font-size:22px}
+.qcard{background:#fff;color:var(--ink);border-radius:8px;padding:22px;font-size:28px;font-weight:800;text-align:center;margin-bottom:16px;line-height:1.25}
+.timer{width:86px;height:86px;border-radius:50%;background:#864cbf;display:flex;align-items:center;justify-content:center;font-size:36px;font-weight:900;flex:0 0 86px}
+.bar{height:8px;background:rgba(255,255,255,.2);border-radius:4px;overflow:hidden;margin:10px 0}
+.bar i{display:block;height:100%;background:#fff;transition:width .3s linear}
+.grid{display:grid;grid-template-columns:1fr 320px;gap:18px}
+@media(max-width:900px){.grid{grid-template-columns:1fr}}
+.panel{background:rgba(0,0,0,.22);border-radius:10px;padding:14px}
+.panel h3{font-size:15px;text-transform:uppercase;letter-spacing:1px;margin-bottom:10px;opacity:.9}
+.lb{list-style:none;max-height:70vh;overflow:auto}
+.lb li{display:flex;align-items:center;gap:10px;background:#fff;color:var(--ink);border-radius:6px;padding:9px 12px;margin-bottom:6px;font-weight:700;transition:all .4s}
+.lb li .rk{width:26px;height:26px;border-radius:50%;background:#eee;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:900}
+.lb li:nth-child(1) .rk{background:#ffd54a}.lb li:nth-child(2) .rk{background:#d9d9d9}.lb li:nth-child(3) .rk{background:#e0a36b}
+.lb li .nm{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lb li .sc{font-weight:900}
+.lb li .cr{font-size:12px;opacity:.6;font-weight:700}
+.pinbox{background:#fff;color:var(--ink);border-radius:10px;padding:18px 26px;display:inline-block;text-align:center}
+.pinbox .lbl{font-size:16px;font-weight:700}
+.pinbox .pin{font-size:64px;font-weight:900;letter-spacing:6px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:18px}
+.chip{background:rgba(255,255,255,.95);color:var(--ink);padding:8px 14px;border-radius:6px;font-weight:800;animation:pop .35s}
+@keyframes pop{from{transform:scale(.4);opacity:0}to{transform:scale(1);opacity:1}}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.sp{flex:1}
+.res{font-size:30px;font-weight:900;padding:26px;border-radius:10px;margin:14px 0;width:100%;max-width:420px}
+.res.y{background:var(--grn)}.res.n{background:var(--red)}
+.podium{display:flex;align-items:flex-end;justify-content:center;gap:12px;margin:24px 0}
+.pod{background:#fff;color:var(--ink);border-radius:8px 8px 0 0;width:180px;text-align:center;padding:12px;font-weight:900}
+.pod .n{font-size:18px;margin-bottom:4px;word-break:break-word}
+.pod .s{font-size:14px;opacity:.7}
+.pod .m{font-size:40px}
+table{width:100%;border-collapse:collapse;background:#fff;color:var(--ink);border-radius:8px;overflow:hidden;font-size:14px}
+th,td{padding:8px 10px;text-align:left;border-bottom:1px solid #eee}
+th{background:#f3eefc}
+.gamecard{background:#fff;color:var(--ink);border-radius:8px;padding:14px;display:flex;align-items:center;gap:12px;margin-bottom:8px}
+.tag{font-size:12px;font-weight:800;padding:3px 8px;border-radius:4px;background:#eee}
+.hide{display:none!important}
+.player-q{font-size:18px;font-weight:800;background:#fff;color:var(--ink);border-radius:8px;padding:14px;margin-bottom:12px;text-align:center}
+.pfoot{position:fixed;left:0;right:0;bottom:0;background:#fff;color:var(--ink);display:flex;justify-content:space-between;padding:10px 16px;font-weight:800}
+@media(max-width:600px){.opt{min-height:80px;font-size:15px}.qcard{font-size:20px}.big{font-size:32px}.pinbox .pin{font-size:44px}}
+</style>
+</head>
+<body>
+<div class="top">
+  <div class="brand">O'zing O'rgan<small>Pin Game</small></div>
+  <div id="topR" class="row"></div>
+</div>
+<div id="app"></div>
+
+<script>
+const SB='https://gvcdwlygsmfqvmswstuj.supabase.co';
+const KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imd2Y2R3bHlnc21mcXZtc3dzdHVqIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTE4OTQzNjcsImV4cCI6MjEwNzQ3MDM2N30.S_nanzkgz73GNQkiExCXY79-TZIWdbzLT0Nk6h5HjJU';
+const LETTERS=['A','B','C','D'];
+const SHAPES=[
+ '<svg viewBox="0 0 32 32"><path fill="#fff" d="M16 3 L30 28 H2 Z"/></svg>',
+ '<svg viewBox="0 0 32 32"><path fill="#fff" d="M16 2 L30 16 L16 30 L2 16 Z"/></svg>',
+ '<svg viewBox="0 0 32 32"><circle fill="#fff" cx="16" cy="16" r="13"/></svg>',
+ '<svg viewBox="0 0 32 32"><rect fill="#fff" x="4" y="4" width="24" height="24"/></svg>'];
+const $=s=>document.querySelector(s);
+const app=$('#app');
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ls={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
+
+async function rpc(fn,args){
+  const r=await fetch(`${SB}/rest/v1/rpc/${fn}`,{method:'POST',headers:{apikey:KEY,Authorization:'Bearer '+KEY,'Content-Type':'application/json'},body:JSON.stringify(args||{})});
+  const t=await r.text(); let d=null; try{d=t?JSON.parse(t):null}catch(e){d=t}
+  if(!r.ok) throw new Error((d&&d.message)||'Xatolik');
+  return d;
+}
+let timerId=null, pollId=null;
+function stopAll(){clearInterval(timerId);clearInterval(pollId);timerId=pollId=null}
+
+/* ====================== ROUTER ====================== */
+function route(){
+  stopAll();
+  const h=location.hash;
+  if(h.startsWith('#admin')) adminMain(); else playerMain();
+}
+window.addEventListener('hashchange',route);
+
+/* ====================== PLAYER ====================== */
+let P={pin:null,id:null,lastKey:null,local0:0};
+function playerMain(){
+  $('#topR').innerHTML='';
+  const qp=new URLSearchParams(location.search);
+  const pin=qp.get('pin')||ls.get('pg_pin')||'';
+  const saved=pin && ls.get('pg_player_'+pin);
+  if(saved){P.pin=pin;P.id=saved;return playerLoop();}
+  app.innerHTML=`<div class="center">
+    <div class="big" style="margin-bottom:18px">Pin Game</div>
+    <div class="box" id="step1">
+      <input id="pin" inputmode="numeric" maxlength="6" placeholder="O'yin PIN kodi" value="${esc(qp.get('pin')||'')}">
+      <button class="btn w" id="go1">Kirish</button>
+      <div class="err" id="e1"></div>
+    </div>
+  </div>`;
+  const go1=async()=>{
+    const v=$('#pin').value.trim(); $('#e1').textContent='';
+    if(!/^\d{6}$/.test(v)) return $('#e1').textContent='6 xonali PIN kiriting';
+    try{ const s=await rpc('pin_state',{p_pin:v}); if(s.status==='finished') throw new Error("Bu o'yin tugagan"); askName(v); }
+    catch(e){$('#e1').textContent=e.message}
+  };
+  $('#go1').onclick=go1; $('#pin').onkeydown=e=>{if(e.key==='Enter')go1()};
+}
+function askName(pin){
+  app.innerHTML=`<div class="center"><div class="big" style="margin-bottom:18px">Ismingiz</div>
+   <div class="box"><input id="nm" maxlength="30" placeholder="Ism Familiya" autocomplete="off">
+   <button class="btn w g" id="go2">Tayyor, boshladik!</button><div class="err" id="e2"></div></div></div>`;
+  $('#nm').focus();
+  const go2=async()=>{
+    $('#e2').textContent='';
+    try{const id=await rpc('pin_join',{p_pin:pin,p_name:$('#nm').value});
+      ls.set('pg_pin',pin); ls.set('pg_player_'+pin,id); P.pin=pin;P.id=id; playerLoop();}
+    catch(e){$('#e2').textContent=e.message}
+  };
+  $('#go2').onclick=go2; $('#nm').onkeydown=e=>{if(e.key==='Enter')go2()};
+}
+function leaveGame(){ls.del('pg_player_'+P.pin);ls.del('pg_pin');stopAll();history.replaceState(null,'',location.pathname);playerMain();}
+function playerLoop(){
+  P.lastKey=null;
+  const tick=async()=>{
+    let s; try{s=await rpc('pin_state',{p_pin:P.pin,p_player:P.id})}catch(e){ if(/topilmadi/.test(e.message)) leaveGame(); return;}
+    if(!s.me){leaveGame();return}
+    renderPlayer(s);
+  };
+  tick(); pollId=setInterval(tick,1200);
+}
+function pfoot(s){return `<div class="pfoot"><span>${esc(s.me.name)}</span><span>${s.me.score} ball · ${s.me.rank}-o'rin</span></div>`}
+function renderPlayer(s){
+  const me=s.me;
+  const key=s.status+':'+s.q+':'+(me.answered?1:0);
+  if(key===P.lastKey) return; P.lastKey=key;
+  clearInterval(timerId);
+  $('#topR').innerHTML=`<span class="muted" style="font-weight:700">PIN ${esc(s.pin)}</span>`;
+  if(s.status==='lobby'){
+    app.innerHTML=`<div class="center"><div class="big">Siz o'yindasiz!</div><p class="muted" style="margin-top:10px;font-weight:700">Ismingizni ekranda ko'ryapsizmi? O'qituvchi boshlashini kuting…</p></div>${pfoot(s)}`;
+  } else if(s.status==='question'){
+    if(me.answered){
+      app.innerHTML=`<div class="center"><div class="big">Javob qabul qilindi</div><p class="muted" style="margin-top:10px;font-weight:700">Boshqalar javob berishini kuting… ⏳</p></div>${pfoot(s)}`;
+      return;
+    }
+    const q=s.question, limit=(q.t||20)*1000, t0=Date.now()-s.elapsed_ms;
+    app.innerHTML=`<div class="wrap" style="padding-bottom:70px">
+      <div class="row" style="margin-bottom:8px"><b>${s.q+1}/${s.n}</b><span class="sp"></span><b id="pt">${Math.max(0,Math.ceil((limit-(Date.now()-t0))/1000))}</b></div>
+      <div class="bar"><i id="pb" style="width:100%"></i></div>
+      <div class="player-q">${esc(q.q)}</div>
+      <div class="opts">${q.o.map((o,i)=>`<button class="opt o${i}" data-i="${i}">${SHAPES[i]}<span>${esc(o)}</span></button>`).join('')}</div>
+    </div>${pfoot(s)}`;
+    document.querySelectorAll('.opt').forEach(b=>b.onclick=async()=>{
+      document.querySelectorAll('.opt').forEach(x=>{x.disabled=true; if(x!==b)x.classList.add('dim')});
+      try{await rpc('pin_answer',{p_player:P.id,p_q:s.q,p_choice:+b.dataset.i});
+        P.lastKey=null; app.innerHTML=`<div class="center"><div class="big">Javob qabul qilindi</div><p class="muted" style="margin-top:10px;font-weight:700">Boshqalar javob berishini kuting… ⏳</p></div>${pfoot(s)}`;}
+      catch(e){app.innerHTML=`<div class="center"><div class="big">${esc(e.message)}</div></div>${pfoot(s)}`}
+    });
+    timerId=setInterval(()=>{const left=limit-(Date.now()-t0);
+      const pt=$('#pt'),pb=$('#pb'); if(!pt){clearInterval(timerId);return}
+      pt.textContent=Math.max(0,Math.ceil(left/1000)); pb.style.width=Math.max(0,left/limit*100)+'%';
+      if(left<=0){clearInterval(timerId);document.querySelectorAll('.opt').forEach(x=>{x.disabled=true;x.classList.add('dim')});}
+    },200);
+  } else if(s.status==='reveal'){
+    const l=me.last;
+    const ok=l&&l.correct;
+    app.innerHTML=`<div class="center">
+      <div class="res ${ok?'y':'n'}">${l? (ok?'✔ To\'g\'ri!':'✘ Noto\'g\'ri') : '⌛ Vaqt tugadi'}<div style="font-size:20px;margin-top:8px">${ok?'+'+l.points+' ball':'+0 ball'}</div></div>
+      ${!ok?`<div class="player-q" style="max-width:420px">To'g'ri javob: <span style="color:var(--grn)">${esc(s.question.o[s.correct])}</span></div>`:''}
+      <div style="font-size:22px;font-weight:900">Siz ${me.rank}-o'rindasiz</div>
+      ${me.streak>=2?`<div class="muted" style="margin-top:6px;font-weight:700">🔥 ${me.streak} ta ketma-ket to'g'ri</div>`:''}
+    </div>${pfoot(s)}`;
+  } else if(s.status==='finished'){
+    clearInterval(pollId);
+    const medal=me.rank===1?'🥇':me.rank===2?'🥈':me.rank===3?'🥉':'🎉';
+    app.innerHTML=`<div class="center"><div style="font-size:70px">${medal}</div>
+      <div class="big">${me.rank}-o'rin</div>
+      <p style="font-size:20px;font-weight:800;margin:10px 0">${me.score} ball · ${me.correct}/${s.n} to'g'ri</p>
+      <button class="btn l" id="again">Boshqa o'yinga kirish</button></div>`;
+    $('#again').onclick=leaveGame;
+  }
+}
+
+/* ====================== ADMIN ====================== */
+let A={pass:null,pin:null,lastKey:null,autoRevealed:null,prevPlayers:0};
+function adminMain(){
+  A.pass=ls.get('pg_admin_pass');
+  const m=location.hash.match(/^#admin\/(\d{6})/);
+  if(!A.pass) return adminLogin();
+  if(m){A.pin=m[1];return adminGame();}
+  adminHome();
+}
+function adminLogin(){
+  $('#topR').innerHTML='';
+  app.innerHTML=`<div class="center"><div class="big" style="margin-bottom:18px">Admin</div>
+   <div class="box"><input id="pw" type="password" placeholder="Admin paroli"><button class="btn w b" id="lg">Kirish</button><div class="err" id="le"></div></div></div>`;
+  const go=async()=>{try{await rpc('pin_admin_login',{p_pass:$('#pw').value}); ls.set('pg_admin_pass',$('#pw').value); adminMain();}catch(e){$('#le').textContent=e.message}};
+  $('#lg').onclick=go; $('#pw').onkeydown=e=>{if(e.key==='Enter')go()};
+}
+const stName={lobby:'Kutish zali',question:'Savol',reveal:'Natija',finished:'Tugagan'};
+async function adminHome(){
+  $('#topR').innerHTML=`<button class="btn l" style="font-size:13px;padding:8px 12px" id="lo">Chiqish</button>`;
+  $('#lo').onclick=()=>{ls.del('pg_admin_pass');adminMain()};
+  let d; try{d=await rpc('pin_admin_login',{p_pass:A.pass})}catch(e){ls.del('pg_admin_pass');return adminLogin()}
+  app.innerHTML=`<div class="wrap">
+    <h2 style="margin:6px 0 14px">Quizlar</h2>
+    ${d.quizzes.map(q=>`<div class="gamecard"><div style="font-size:30px">📘</div><div class="sp"><b>${esc(q.title)}</b><div class="muted" style="font-size:13px">${q.n} ta savol · har biriga 20 soniya</div></div>
+      <button class="btn g" data-q="${esc(q.id)}">Yangi o'yin ▶</button></div>`).join('')}
+    <h2 style="margin:22px 0 14px">Oxirgi o'yinlar</h2>
+    ${d.games.length?d.games.map(g=>`<div class="gamecard"><b style="font-size:20px;letter-spacing:2px">${g.pin}</b><span class="tag">${stName[g.status]}</span>
+      <div class="sp muted" style="font-size:13px">${esc(g.title)} · ${g.players} o'quvchi · ${new Date(g.created_at).toLocaleString('uz')}</div>
+      <button class="btn b" style="font-size:14px;padding:9px 14px" data-g="${g.pin}">Ochish</button></div>`).join(''):'<p class="muted">Hali o\'yin yo\'q</p>'}
+  </div>`;
+  document.querySelectorAll('[data-q]').forEach(b=>b.onclick=async()=>{b.disabled=true;
+    try{const pin=await rpc('pin_create_game',{p_pass:A.pass,p_quiz:b.dataset.q}); location.hash='#admin/'+pin;}catch(e){alert(e.message);b.disabled=false}});
+  document.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>location.hash='#admin/'+b.dataset.g);
+}
+function joinUrl(){return location.origin+location.pathname}
+function lbHtml(board,limit){
+  return `<ol class="lb">${board.slice(0,limit||200).map((p,i)=>`<li><span class="rk">${i+1}</span><span class="nm">${esc(p.name)}</span><span class="cr">${p.correct}✔</span><span class="sc">${p.score}</span></li>`).join('')||'<li><span class="nm muted">Hali hech kim yo\'q</span></li>'}</ol>`;
+}
+async function ctl(action){try{await rpc('pin_control',{p_pass:A.pass,p_pin:A.pin,p_action:action}); A.lastKey=null; adminTick();}catch(e){alert(e.message)}}
+let adminTick=()=>{};
+function adminGame(){
+  A.lastKey=null; A.autoRevealed=null;
+  $('#topR').innerHTML=`<button class="btn l" style="font-size:13px;padding:8px 12px" id="back">← Admin</button>`;
+  $('#back').onclick=()=>location.hash='#admin';
+  adminTick=async()=>{
+    let s; try{s=await rpc('pin_state',{p_pin:A.pin})}catch(e){app.innerHTML=`<div class="center"><div class="big">${esc(e.message)}</div></div>`;stopAll();return}
+    renderAdmin(s);
+  };
+  adminTick(); pollId=setInterval(adminTick,1000);
+}
+function renderAdmin(s){
+  const key=s.status+':'+s.q; A.players=s.players;
+  const lb=$('#lbBox');
+  if(key===A.lastKey){ // live updates only
+    if(lb) lb.innerHTML=lbHtml(s.board);
+    const an=$('#ans'); if(an) an.textContent=`${s.answered}/${s.players}`;
+    const pc=$('#pcount'); if(pc) pc.textContent=s.players;
+    const ch=$('#chips'); if(ch && s.status==='lobby') ch.innerHTML=s.board.map(p=>`<span class="chip">${esc(p.name)}</span>`).join('');
+    if(s.status==='question' && s.players>0 && s.answered>=s.players && A.autoRevealed!==s.q){A.autoRevealed=s.q; ctl('reveal');}
+    return;
+  }
+  A.lastKey=key; clearInterval(timerId);
+  const side=`<div class="panel"><h3>🏆 Reyting (jonli)</h3><div id="lbBox">${lbHtml(s.board)}</div></div>`;
+  if(s.status==='lobby'){
+    app.innerHTML=`<div class="wrap"><div class="grid"><div style="text-align:center">
+      <p style="font-weight:700;margin-bottom:10px">Telefoningizda oching: <b>${esc(joinUrl())}</b></p>
+      <div class="pinbox"><div class="lbl">O'yin PIN kodi:</div><div class="pin">${esc(s.pin)}</div></div>
+      <div class="row" style="justify-content:center;margin:18px 0"><span style="font-size:22px;font-weight:900">👤 <span id="pcount">${s.players}</span> o'quvchi</span>
+        <button class="btn g" id="start">Boshlash ▶</button></div>
+      <div class="muted" style="font-weight:700">${esc(s.title)} · ${s.n} savol</div>
+      <div class="chips" id="chips">${s.board.map(p=>`<span class="chip">${esc(p.name)}</span>`).join('')}</div>
+    </div>${side}</div></div>`;
+    $('#start').onclick=()=>{ if(!A.players && !confirm("Hali hech kim qo'shilmagan. Baribir boshlaysizmi?"))return; ctl('start')};
+  } else if(s.status==='question'){
+    const q=s.question, limit=(q.t||20)*1000, t0=Date.now()-s.elapsed_ms;
+    app.innerHTML=`<div class="wrap"><div class="grid"><div>
+      <div class="row" style="margin-bottom:10px"><b>${s.q+1} / ${s.n}-savol</b><span class="sp"></span><span class="muted" style="font-weight:700">PIN ${esc(s.pin)}</span></div>
+      <div class="qcard">${esc(q.q)}</div>
+      <div class="row" style="margin-bottom:14px"><div class="timer" id="tm">${Math.ceil((limit-(Date.now()-t0))/1000)}</div><span class="sp"></span>
+        <div style="text-align:center"><div style="font-size:36px;font-weight:900" id="ans">${s.answered}/${s.players}</div><div class="muted" style="font-weight:700">javob</div></div>
+        <button class="btn l" id="skip" style="margin-left:14px">Javobni ko'rsatish</button></div>
+      <div class="opts">${q.o.map((o,i)=>`<div class="opt o${i}">${SHAPES[i]}<span>${esc(o)}</span></div>`).join('')}</div>
+    </div>${side}</div></div>`;
+    $('#skip').onclick=()=>{A.autoRevealed=s.q;ctl('reveal')};
+    timerId=setInterval(()=>{const left=limit-(Date.now()-t0); const tm=$('#tm'); if(!tm){clearInterval(timerId);return}
+      tm.textContent=Math.max(0,Math.ceil(left/1000));
+      if(left<=-800 && A.autoRevealed!==s.q){A.autoRevealed=s.q;clearInterval(timerId);ctl('reveal');}},200);
+  } else if(s.status==='reveal'){
+    const q=s.question, c=s.counts||[0,0,0,0], last=s.q+1>=s.n;
+    app.innerHTML=`<div class="wrap"><div class="grid"><div>
+      <div class="row" style="margin-bottom:10px"><b>${s.q+1} / ${s.n}-savol</b><span class="sp"></span><button class="btn ${last?'r':'b'}" id="next">${last?'Yakuniy natijalar 🏁':'Keyingi savol ▶'}</button></div>
+      <div class="qcard">${esc(q.q)}</div>
+      <div class="opts">${q.o.map((o,i)=>`<div class="opt o${i} ${i===s.correct?'':'dim'}">${SHAPES[i]}<span>${esc(o)}</span><span class="cnt">${c[i]||0}</span>${i===s.correct?'<span class="ok">✔</span>':''}</div>`).join('')}</div>
+      <p style="margin-top:14px;font-weight:800">${c[s.correct]||0} / ${s.players} o'quvchi to'g'ri topdi</p>
+    </div>${side}</div></div>`;
+    $('#next').onclick=()=>ctl('next');
+  } else if(s.status==='finished'){
+    clearInterval(pollId);
+    const b=s.board, pod=(p,place,h,m)=>p?`<div class="pod" style="height:${h}px"><div class="m">${m}</div><div class="n">${esc(p.name)}</div><div class="s">${p.score} ball</div></div>`:'';
+    app.innerHTML=`<div class="wrap"><h2 style="text-align:center">🏁 Yakuniy natijalar</h2>
+      <div class="podium">${pod(b[1],2,170,'🥈')}${pod(b[0],1,220,'🥇')}${pod(b[2],3,140,'🥉')}</div>
+      <div class="row" style="margin-bottom:10px"><h3>Barcha o'quvchilar</h3><span class="sp"></span><button class="btn l" id="csv" style="font-size:14px;padding:9px 14px">Excel (CSV) yuklab olish</button></div>
+      <div id="rep" class="muted">Yuklanmoqda…</div></div>`;
+    rpc('pin_admin_report',{p_pass:A.pass,p_pin:A.pin}).then(r=>{
+      $('#rep').classList.remove('muted');
+      $('#rep').innerHTML=`<table><tr><th>#</th><th>Ism</th><th>Ball</th><th>To'g'ri</th><th>Javob bergan</th></tr>
+        ${r.players.map((p,i)=>`<tr><td>${i+1}</td><td>${esc(p.name)}</td><td><b>${p.score}</b></td><td>${p.correct}/${s.n}</td><td>${p.answered}</td></tr>`).join('')}</table>
+        <h3 style="margin:22px 0 10px">Savollar bo'yicha</h3>
+        <table><tr><th>#</th><th>Savol</th><th>To'g'ri javoblar</th></tr>
+        ${r.questions.map((q,i)=>`<tr><td>${i+1}</td><td>${esc(q.q)}</td><td>${q.right}/${q.total}${q.total?` (${Math.round(q.right/q.total*100)}%)`:''}</td></tr>`).join('')}</table>`;
+      $('#csv').onclick=()=>{
+        const rows=[['Orin','Ism','Ball','Togri','Javob bergan']].concat(r.players.map((p,i)=>[i+1,p.name,p.score,p.correct,p.answered]));
+        const csv='﻿'+rows.map(x=>x.map(v=>`"${String(v).replace(/"/g,'""')}"`).join(';')).join('\n');
+        const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download=`pin-game-${A.pin}.csv`;a.click();
+      };
+    });
+  }
+}
+route();
+</script>
+</body>
+</html>
