@@ -73,6 +73,12 @@ th{background:#f3eefc}
 .player-q{font-size:18px;font-weight:800;background:#fff;color:var(--ink);border-radius:8px;padding:14px;margin-bottom:12px;text-align:center}
 .pfoot{position:fixed;left:0;right:0;bottom:0;background:#fff;color:var(--ink);display:flex;justify-content:space-between;padding:10px 16px;font-weight:800}
 @media(max-width:600px){.opt{min-height:80px;font-size:15px}.qcard{font-size:20px}.big{font-size:32px}.pinbox .pin{font-size:44px}}
+.rv{background:#fff;color:var(--ink);border-radius:8px;padding:14px;margin-bottom:10px}
+.rvq{font-weight:800;margin-bottom:8px;display:flex;gap:10px;align-items:flex-start}
+.rvn{flex:0 0 26px;height:26px;border-radius:50%;color:#fff;display:flex;align-items:center;justify-content:center;font-size:13px}
+.rvn.y{background:var(--grn)}.rvn.n{background:var(--red)}
+.rvo{padding:7px 10px;border-radius:5px;margin-top:4px;background:#f4f4f6;font-weight:600;font-size:15px}
+.rvo.c{background:#dff3d8;color:#1d6a08;font-weight:800}.rvo.w{background:#fbdde2;color:#a3122b}
 </style>
 </head>
 <body>
@@ -207,9 +213,26 @@ function renderPlayer(s){
     app.innerHTML=`<div class="center"><div style="font-size:70px">${medal}</div>
       <div class="big">${me.rank}-o'rin</div>
       <p style="font-size:20px;font-weight:800;margin:10px 0">${me.score} ball · ${me.correct}/${s.n} to'g'ri</p>
-      <button class="btn l" id="again">Boshqa o'yinga kirish</button></div>`;
+      <div class="row" style="justify-content:center"><button class="btn g" id="rev">📋 Javoblarni ko'rish</button>
+      <button class="btn l" id="again">Boshqa o'yinga kirish</button></div></div>`;
     $('#again').onclick=leaveGame;
+    $('#rev').onclick=()=>showReview(s);
   }
+}
+
+async function showReview(s){
+  let list; try{list=await rpc('pin_review',{p_player:P.id})}catch(e){alert(e.message);return}
+  const ok=list.filter(x=>x.ok).length;
+  app.innerHTML=`<div class="wrap" style="max-width:720px">
+    <div class="row" style="margin-bottom:12px"><h2>Javoblar ro'yxati</h2><span class="sp"></span><b>${ok}/${list.length} to'g'ri</b></div>
+    ${list.map((x,i)=>`<div class="rv">
+      <div class="rvq"><span class="rvn ${x.ok?'y':'n'}">${i+1}</span>${esc(x.q)}</div>
+      ${x.o.map((o,j)=>`<div class="rvo ${j===x.correct?'c':''} ${j===x.mine&&!x.ok?'w':''}">${LETTERS[j]}) ${esc(o)}${j===x.correct?' ✔':''}${j===x.mine?' <small>— sizning javobingiz</small>':''}</div>`).join('')}
+      ${x.mine==null?'<div class="rvo w"><small>Javob berilmagan</small></div>':''}
+    </div>`).join('')}
+    <div class="row" style="justify-content:center;margin:18px 0 30px"><button class="btn l" id="back2">← Natijaga qaytish</button></div></div>`;
+  window.scrollTo(0,0);
+  $('#back2').onclick=()=>{P.lastKey=null;renderPlayer(s)};
 }
 
 /* ====================== ADMIN ====================== */
